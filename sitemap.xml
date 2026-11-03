@@ -16,7 +16,12 @@
         <priority>0.5</priority>
     </url>
     <url>
-        <loc>https://www.mausamadhikari.com.np/gis/map/</loc>
+        <loc>https://www.mausamadhikari.com.np/gis/</loc>
+        <changefreq>yearly</changefreq>
+        <priority>0.3</priority>
+    </url>
+    <url>
+        <loc>https://www.mausamadhikari.com.np/gis/elections</loc>
         <changefreq>yearly</changefreq>
         <priority>0.3</priority>
     </url>
