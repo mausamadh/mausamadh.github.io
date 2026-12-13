@@ -84,8 +84,7 @@
     }
     </script>
 
-    <link data-react-helmet="true" rel="icon" type="image/svg+xml"
-        href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22&gt;&lt;text y=%22.9em%22 font-size=%2290%22&gt;👋&lt;/text&gt;&lt;/svg&gt;">
+    <link data-react-helmet="true" rel="icon" type="image/svg+xml" href="favicon.svg">
     <style>
         @font-face {
             font-family: Jost;
@@ -276,8 +275,7 @@
             -moz-osx-font-smoothing: grayscale;
             -webkit-font-smoothing: antialiased;
             font-smooth: antialiased;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none !important
+            -webkit-overflow-scrolling: touch
         }
 
         body {
@@ -314,7 +312,7 @@
 
         @media screen and (max-width:768px) {
             html {
-                font-size: 59%
+                font-size: 87.5%
             }
         }
 
@@ -470,16 +468,8 @@
         }
 
         html {
-            -webkit-scrollbar-width: none !important;
-            -moz-scrollbar-width: none !important;
-            -ms-scrollbar-width: none !important;
-            scrollbar-width: none !important;
             box-sizing: border-box;
-            font-size: 59%
-        }
-
-        html::-webkit-scrollbar {
-            display: none
+            font-size: 87.5%
         }
 
         *,
@@ -1257,11 +1247,17 @@
             fill: currentColor
         }
 
-        .EjwXJ:hover {
+        .EjwXJ:hover,
+        .EjwXJ:focus-visible {
             border-color: var(--accent);
             color: var(--accent);
             opacity: 1;
             transform: translateY(-.3rem)
+        }
+
+        .EjwXJ:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px
         }
 
         .elWflX {
@@ -1282,9 +1278,34 @@
             text-transform: uppercase
         }
 
-        .eWlkVt:hover {
+        .eWlkVt:hover,
+        .eWlkVt:focus-visible {
             background: #ffd0a1;
             box-shadow: 0 1rem 2.5rem rgba(242, 184, 128, .2)
+        }
+
+        .eWlkVt:focus-visible {
+            outline: 2px solid var(--ink);
+            outline-offset: 3px
+        }
+
+        .skip-link {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            z-index: 50;
+            padding: 1rem 1.6rem;
+            border-radius: 99rem;
+            background: var(--accent);
+            color: #1a2421;
+            font-size: 1.4rem;
+            letter-spacing: .04em;
+            transform: translateY(-200%);
+            transition: transform .2s ease
+        }
+
+        .skip-link:focus {
+            transform: translateY(0)
         }
 
         .whatsapp-widget {
@@ -1398,6 +1419,18 @@
             to { opacity: 1; transform: translateY(0) }
         }
 
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important
+            }
+        }
+
         @media screen and (max-width: 600px) {
             .uzGGk {
                 min-height: 100svh;
@@ -1506,29 +1539,69 @@
 
             var whatsapp = document.querySelector(".whatsapp-widget");
             var whatsappToggle = document.querySelector(".whatsapp-button");
+            var whatsappPanel = document.querySelector(".whatsapp-panel");
             var whatsappForm = document.querySelector(".whatsapp-form");
             var whatsappMessage = document.querySelector(".whatsapp-form input");
+            var whatsappSend = whatsappForm.querySelector("button");
+
+            function setWhatsapp(open) {
+                whatsapp.classList.toggle("is-open", open);
+                whatsappToggle.setAttribute("aria-expanded", open);
+                whatsappPanel.toggleAttribute("inert", !open);
+                if (open) whatsappMessage.focus();
+            }
 
             whatsappToggle.addEventListener("click", function () {
-                var isOpen = whatsapp.classList.toggle("is-open");
-                whatsappToggle.setAttribute("aria-expanded", isOpen);
-                if (isOpen) whatsappMessage.focus();
+                setWhatsapp(!whatsapp.classList.contains("is-open"));
+            });
+
+            whatsappPanel.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    setWhatsapp(false);
+                    whatsappToggle.focus();
+                } else if (event.key === "Tab") {
+                    // Keep focus inside the panel while it is open.
+                    var focusables = [whatsappMessage, whatsappSend];
+                    var index = focusables.indexOf(document.activeElement);
+                    if (event.shiftKey && index <= 0) {
+                        event.preventDefault();
+                        whatsappSend.focus();
+                    } else if (!event.shiftKey && (index === focusables.length - 1 || index === -1)) {
+                        event.preventDefault();
+                        whatsappMessage.focus();
+                    }
+                }
+            });
+
+            document.addEventListener("click", function (event) {
+                if (whatsapp.classList.contains("is-open") && !whatsapp.contains(event.target)) {
+                    setWhatsapp(false);
+                }
             });
 
             whatsappForm.addEventListener("submit", function (event) {
                 event.preventDefault();
                 var message = whatsappMessage.value.trim() || "Hello Mausam, I would like to connect.";
-                window.open("https://api.whatsapp.com/send/?phone=9840361144&text=" + encodeURIComponent(message), "_blank");
+                var phone = whatsapp.getAttribute("data-phone") || "";
+                window.open("https://api.whatsapp.com/send/?phone=" + phone + "&text=" + encodeURIComponent(message), "_blank");
             });
         })
     </script>
 </head>
 
 <body>
+    <noscript>
+        <div style="padding: 2rem; text-align: center; font-family: sans-serif;">
+            <strong>Mausam Adhikari — Data &amp; ML Engineer.</strong>
+            This page works best with JavaScript enabled. Reach me at
+            <a href="mailto:me@mausamadhikari.com.np">me@mausamadhikari.com.np</a>.
+        </div>
+    </noscript>
     <div class="sc-hSdWYo uzGGk">
+        <a class="skip-link" href="#main">Skip to content</a>
         <div class="theme-wash" aria-hidden="true"></div>
-        <div class="whatsapp-widget">
-            <div class="whatsapp-panel" role="dialog" aria-label="Contact Mausam on WhatsApp">
+        <div class="whatsapp-widget" data-phone="9840361144">
+            <div class="whatsapp-panel" role="dialog" aria-modal="true" aria-label="Contact Mausam on WhatsApp">
                 <strong>Chat on WhatsApp</strong>
                 <span>We typically reply in minutes</span>
                 <form class="whatsapp-form">
@@ -1542,7 +1615,7 @@
                 </svg>
             </button>
         </div>
-        <div class="sc-kEYyzF keIdEV">
+        <main class="sc-kEYyzF keIdEV" id="main" tabindex="-1">
             <div class="sc-kkGfuU birOZs">
                 <button class="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="false">Light mode</button>
                 <div class="sc-jTzLTM clxFDA">
@@ -1561,7 +1634,7 @@
                                 <div class="sc-ifAKCX bCHnJU"></div>
                             </div>
                         </div>
-                        <div class="sc-iwsKbI LzXbj">
+                        <nav class="sc-iwsKbI LzXbj" aria-label="Social profiles">
                             <div class="sc-gqjmRU hnZXkc"><a
                                     href="https://blogs.mausamadhikari.com.np/"
                                     target="_blank" rel="noopener noreferrer"
@@ -1684,10 +1757,10 @@
                                             d="M18.561 13.158c-1.102 0-2.135-.467-3.074-1.227l.228-1.076.008-.042c.207-1.143.849-3.06 2.839-3.06 1.492 0 2.703 1.212 2.703 2.703-.001 1.489-1.212 2.702-2.704 2.702zm0-8.14c-2.539 0-4.51 1.649-5.31 4.366-1.22-1.834-2.148-4.036-2.687-5.892H7.828v7.112c-.002 1.406-1.141 2.546-2.547 2.548-1.405-.002-2.543-1.143-2.545-2.548V3.492H0v7.112c0 2.914 2.37 5.303 5.281 5.303 2.913 0 5.283-2.389 5.283-5.303v-1.19c.529 1.107 1.182 2.229 1.974 3.221l-1.673 7.873h2.797l1.213-5.71c1.063.679 2.285 1.109 3.686 1.109 3 0 5.439-2.452 5.439-5.45 0-3-2.439-5.439-5.439-5.439z">
                                         </path>
                                     </svg></a></div>
-                        </div>
+                        </nav>
                     </div>
                 </div>
-                <div class="sc-iAyFgw uPUBl">
+                <footer class="sc-iAyFgw uPUBl">
                     <div class="sc-cSHVUG elWflX .cta-button"><a
                             href="mailto:me@mausamadhikari.com.np"
                             class="sc-kAzzGY eWlkVt">
@@ -1699,9 +1772,9 @@
                                     </path>
                                 </svg></div><span>Contact me</span>
                         </a></div>
-                </div>
+                </footer>
             </div>
-        </div>
+        </main>
     </div>
 </body>
 
